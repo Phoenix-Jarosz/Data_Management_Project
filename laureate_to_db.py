@@ -4,6 +4,9 @@ import sqlite3
 import pandas as pd
 import code
 
+#outputs a csv and db file of the laureate dataset
+
+
 def normalize_df_to_1nf(df):
     rows = []
 
