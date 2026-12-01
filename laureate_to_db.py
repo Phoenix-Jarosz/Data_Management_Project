@@ -49,7 +49,7 @@ laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 # prizes_response = requests.get(prizes_url, headers=headers)
 # prizes = json.loads(prizes_response.text)
 
-def make_laureate_db():
+def make_laureate_db(db_name):
     laureate_response = requests.get(laureate_url, headers=headers)
     laureates = json.loads(laureate_response.text)
     
@@ -58,7 +58,7 @@ def make_laureate_db():
     
     # df_laureates_1nf.to_csv("1nf_laureate.csv", index=False) 
     
-    conn = sqlite3.connect("nobel_prize_1nf.db")
+    conn = sqlite3.connect(db_name)
     cursor = conn.cursor()
     
     df_laureates_1nf.to_sql(

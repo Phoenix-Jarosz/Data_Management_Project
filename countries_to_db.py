@@ -28,7 +28,7 @@ manual_match = [
     ['YU', 'Serbia']]
 
 
-def make_countries_db():
+def make_countries_db(db_name):
     countries_url = 'https://api.nobelprize.org/v1/country.json'
 
     countries_response = requests.get(countries_url, headers=headers)
@@ -47,21 +47,21 @@ def make_countries_db():
     nobel_codes = pd.DataFrame(nobel_codes,columns=['country','code'])
     gdp_codes = pd.DataFrame(gdp_codes,columns=['country','code'])
     
-    conn = sqlite3.connect("nobel_prize_1nf.db")
+    conn = sqlite3.connect(db_name)
     cursor = conn.cursor()
     
     nobel_codes.to_sql(
         name = "nobel_codes",
         con = conn,
         if_exists="replace",
-        index = True,
+        index = False,
     )
 
     gdp_codes.to_sql(
         name = "gdp_codes",
         con = conn,
         if_exists="replace",
-        index = True,
+        index = False,
     )
     
     conn.commit()
