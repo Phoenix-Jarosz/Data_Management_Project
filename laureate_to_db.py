@@ -41,36 +41,39 @@ headers = {
     'user-agent': 'Student/ I am studying data science/ WashU in St Louis'
 }
 
-laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 
 prizes_url = 'https://api.nobelprize.org/2.1/nobelPrizes'
 
-countries_url = 'https://api.nobelprize.org/v1/country.json'
-
-laureate_response = requests.get(laureate_url, headers=headers)
-laureates = json.loads(laureate_response.text)
-
-df_laureates = pd.DataFrame(laureates)
-df_laureates_1nf = normalize_df_to_1nf(df_laureates)
-
-df_laureates_1nf.to_csv("1nf_laureate.csv", index=False) 
+laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 
 # prizes_response = requests.get(prizes_url, headers=headers)
 # prizes = json.loads(prizes_response.text)
 
-# countries_response = requests.get(countries_url, headers=headers)
-# countries = json.loads(countries_response.text)
+def make_laureate_db():
+    laureate_response = requests.get(laureate_url, headers=headers)
+    laureates = json.loads(laureate_response.text)
+    
+    df_laureates = pd.DataFrame(laureates)
+    df_laureates_1nf = normalize_df_to_1nf(df_laureates)
+    
+    # df_laureates_1nf.to_csv("1nf_laureate.csv", index=False) 
+    
+    conn = sqlite3.connect("nobel_prize_1nf.db")
+    cursor = conn.cursor()
+    
+    df_laureates_1nf.to_sql(
+        name = "laureates",
+        con = conn,
+        if_exists="replace",
+        index = True,
+    )
 
+    sql = """
+        ALTER TABLE laureates
+        DROP COLUMN id;
+    """.strip()
 
-conn = sqlite3.connect("laureate_1nf.db")
-cursor = conn.cursor()
-
-df_laureates_1nf.to_sql(
-    name = "laureates",
-    con = conn,
-    if_exists="replace",
-    index = False,
-)
-
-conn.commit()
-conn.close()
+    cursor.execute(sql)
+    
+    conn.commit()
+    conn.close()
