@@ -1,0 +1,44 @@
+Table Countries {
+  country_code text [primary key]
+  country_name text
+}
+
+Table JoinCountries {
+  nobel_country_code text [not null, unique]
+  gdp_country_name text [not null, unique]
+}
+
+Table GDPFull {
+  country text [not null, unique]
+  year integer
+  gdp float
+}
+
+Table Affiliation {
+  affiliation_id integer [primary key]
+  affiliation_name text
+  city text
+  country text
+}
+
+Table Laureate {
+  laureate_id integer [primary key]
+  laureate_name text
+  born date
+  died date
+  born_country_code text
+  died_country_code text
+  gender text
+}
+
+Table LaureateJoinAffiliation {
+  laureate_id integer [not null]
+  affiliation_id integer [not null]
+}
+
+Ref: LaureateJoinAffiliation.affiliation_id > Affiliation.affiliation_id
+Ref: LaureateJoinAffiliation.laureate_id > Laureate.laureate_id
+Ref: Countries.country_code ?< Laureate.born_country_code
+Ref: Countries.country_code ?< Laureate.died_country_code
+Ref: Countries.country_code - JoinCountries.nobel_country_code
+Ref: JoinCountries.gdp_country_name - GDPFull.country
