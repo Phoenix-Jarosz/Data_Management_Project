@@ -1,12 +1,13 @@
+# This code outputs adds to our db file the laureate dataset in first normal form
+
+# Import necessary libraries
 import requests
 import json
 import sqlite3
 import pandas as pd
 import code
 
-#outputs a csv and db file of the laureate dataset
-
-
+# This function iterates through every laurate, then every prize, then every affiliation to eliminate non-atomic values
 def normalize_df_to_1nf(df):
     rows = []
 
@@ -36,18 +37,18 @@ def normalize_df_to_1nf(df):
 
     return pd.DataFrame(rows)
 
-
+# Header explains to the Nobel API the request being made
 headers = {
     'user-agent': 'Student/ I am studying data science/ WashU in St Louis'
 }
 
-
-prizes_url = 'https://api.nobelprize.org/2.1/nobelPrizes'
+# prizes_url = 'https://api.nobelprize.org/2.1/nobelPrizes'
+# prizes_response = requests.get(prizes_url, headers=headers)
+# prizes = json.loads(prizes_response.text)
 
 laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 
-# prizes_response = requests.get(prizes_url, headers=headers)
-# prizes = json.loads(prizes_response.text)
+# This function makes the API request, calls the function outlined above, and puts the newly formed database into the db file
 
 def make_laureate_db(db_name):
     laureate_response = requests.get(laureate_url, headers=headers)

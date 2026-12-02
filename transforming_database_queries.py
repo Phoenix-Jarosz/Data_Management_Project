@@ -8,13 +8,16 @@ from countries_to_db import make_countries_db
 
 db_name = 'nobel_prize_2nf.db'
 
+# Recreates the table in first normal form to then translate
+
 make_gdp_db('GDP.csv',db_name)
 make_laureate_db(db_name)
 make_countries_db(db_name)
 
 with sqlite3.connect(db_name) as con:
     cur = con.cursor()
-
+    
+# We first create all the new tables into which we will dump the normalized data. Appropriate primary and foreign keys are declared
     cur.execute("""
         create table Countries (
             country_code TEXT PRIMARY KEY,
@@ -81,6 +84,8 @@ with sqlite3.connect(db_name) as con:
         )
     """)
 
+# Those tables are now created. This code takes all rows in the database and appropriately distributes the information.
+    
     con.executescript("""
         INSERT INTO Countries (country_code, country_name)
         SELECT DISTINCT country, code FROM nobel_codes;
@@ -102,7 +107,9 @@ with sqlite3.connect(db_name) as con:
         SELECT DISTINCT l.laureate_id, a.affiliation_id
         FROM laureates o
         JOIN Laureate l ON l.laureate_name = CONCAT(o.firstname, ' ', o.surname)
-        JOIN Affiliation a ON a.affiliation_name = o.affiliation_name AND a.city = o.affiliation_city;
+        JOIN Affiliation a ON a.affiliation_name = o.affiliation_name 
+        AND a.country IS o.affiliation_country 
+        AND a.city IS o.affiliation_city;
 
         DROP TABLE gdp;
         DROP TABLE laureates;
