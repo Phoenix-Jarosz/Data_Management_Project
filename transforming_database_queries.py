@@ -18,18 +18,14 @@ with sqlite3.connect(db_name) as con:
     cur = con.cursor()
     
 # We first create all the new tables into which we will dump the normalized data. Appropriate primary and foreign keys are declared
-    cur.execute("""
-        create table Countries (
-            country_code TEXT PRIMARY KEY,
-            country_name TEXT
-        )
-    """)
-
+    
     cur.execute("""
         create table JoinCountries (
             nobel_country_code TEXT,
-            gdp_country_name TEXT PRIMARY KEY,
-            foreign key (nobel_country_code) references Countries (country_code)
+            gdp_country_name TEXT,
+            foreign key (nobel_country_code) references Laureate (born_country_code),
+            foreign key (nobel_country_code) references Laureate (died_country_code),
+            foreign key (gdp_country_name) references GDPFull (country)
         )
     """)
 
@@ -41,18 +37,6 @@ with sqlite3.connect(db_name) as con:
             foreign key (country) references JoinCountries (gdp_country_name)
         )
     """)
-
-    # cur.execute("""
-    #         create table Prizes (
-    #         prize_id INTEGER,
-    #         laureate_id INTEGER,
-    #         prize_category TEXT,
-    #         prize_motivation TEXT,
-    #         prize_year INTEGER,
-    #         primary key (prize_id),
-    #         foreign key (laureate_id) references laureates (id)
-    #     )
-    #     """)
 
     cur.execute("""
         create table Affiliation (
@@ -84,14 +68,30 @@ with sqlite3.connect(db_name) as con:
         )
     """)
 
+    cur.execute("""
+        create table Prize (
+            prize_id INTEGER PRIMARY KEY,
+            year INTEGER,
+            category TEXT,
+            share INTEGER,
+            motivation TEXT
+        )
+    """)
+
+    cur.execute("""
+        create table LaureateJoinPrize (
+            prize_id INTEGER,
+            laureate_id INTEGER,
+            foreign key (prize_id) references Prize (prize_id),
+            foreign key (laureate_id) references Laureate (laureate_id)
+        )
+    """)
+
 # Those tables are now created. This code takes all rows in the database and appropriately distributes the information.
     
     con.executescript("""
-        INSERT INTO Countries (country_code, country_name)
-        SELECT DISTINCT country, code FROM nobel_codes;
-
         INSERT INTO JoinCountries (nobel_country_code, gdp_country_name)
-        SELECT DISTINCT country, code FROM gdp_codes;
+        SELECT DISTINCT code, country FROM gdp_codes;
 
         INSERT INTO GDPFull (country, year, gdp)
         SELECT DISTINCT country, year, gdp FROM gdp;
@@ -103,6 +103,9 @@ with sqlite3.connect(db_name) as con:
         INSERT INTO Laureate (laureate_name, born, died, born_country_code, died_country_code, gender)
         SELECT DISTINCT CONCAT(firstname, ' ', surname), born, died, bornCountryCode, diedCountryCode, gender FROM laureates;
 
+        INSERT INTO PRIZE (year, category, share, motivation)
+        SELECT DISTINCT prize_year, prize_category, prize_share, prize_motivation FROM laureates;
+
         INSERT INTO LaureateJoinAffiliation (laureate_id, affiliation_id)
         SELECT DISTINCT l.laureate_id, a.affiliation_id
         FROM laureates o
@@ -110,6 +113,12 @@ with sqlite3.connect(db_name) as con:
         JOIN Affiliation a ON a.affiliation_name = o.affiliation_name 
         AND a.country IS o.affiliation_country 
         AND a.city IS o.affiliation_city;
+
+        INSERT INTO LaureateJoinPrize (prize_id, laureate_id)
+        SELECT DISTINCT p.prize_id, l.laureate_id
+        FROM laureates o
+        JOIN Laureate l ON l.laureate_name = CONCAT(o.firstname, ' ', o.surname) AND l.born = o.born
+        JOIN Prize p ON p.year = o.prize_year AND p.category = o.prize_category AND p.motivation = o.prize_motivation;
 
         DROP TABLE gdp;
         DROP TABLE laureates;
