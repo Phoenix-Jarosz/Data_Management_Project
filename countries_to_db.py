@@ -8,24 +8,23 @@ import sqlite3
 from gdp_to_db import get_gdp_countries
 
 # Some countries had to be manually matched because of the unique namings in either dataset
-manual_match = [
-    ['CD', 'Congo, Dem. Rep.'],
-    ['CZ', 'Czechia'],
-    ['EG', 'Egypt, Arab Rep.'],
-    ['GP', 'France'],
-    ['IR', 'Iran, Islamic Rep.'],
-    ['KR', 'Korea, Rep.'],
-    ['LC', 'St. Lucia'],
-    ['NL', 'Netherlands'],
-    ['RU', 'Russian Federation'],
-    ['SK', 'Slovak Republic'],
-    ['TL', 'Timor-Leste'],
-    ['TR', 'Turkiye'],
-    ['TW', 'China'],
-    ['US', 'United States'],
-    ['VE', 'Venezuela, RB'],
-    ['YE', 'Yemen, Rep.'],
-    ['YU', 'Serbia']]
+manual_match = [['Congo, Dem. Rep.', 'CD'],
+ ['Czechia', 'CZ'],
+ ['Egypt, Arab Rep.', 'EG'],
+ ['France', 'GP'],
+ ['Iran, Islamic Rep.', 'IR'],
+ ['Korea, Rep.', 'KR'],
+ ['St. Lucia', 'LC'],
+ ['Netherlands', 'NL'],
+ ['Russian Federation', 'RU'],
+ ['Slovak Republic', 'SK'],
+ ['Timor-Leste', 'TL'],
+ ['Turkiye', 'TR'],
+ ['China', 'TW'],
+ ['United States', 'US'],
+ ['Venezuela, RB', 'VE'],
+ ['Yemen, Rep.', 'YE'],
+ ['Serbia', 'YU']]
 
 # Header used in API request
 headers = {
