@@ -7,10 +7,25 @@ import sqlite3
 import pandas as pd
 import code
 
+add_affil_country = []
+
 # This function iterates through every laurate, then every prize, then every affiliation to eliminate non-atomic values
 def normalize_df_to_1nf(df):
-    rows = []
+    countries_url = 'https://api.nobelprize.org/v1/country.json' # API request
 
+    countries_response = requests.get(countries_url, headers=headers)
+    countries = json.loads(countries_response.text).get('countries')
+
+    match = {}
+    for c in countries:
+        match[c.get('name')] = c.get('code')
+    
+    match['Czechoslovakia (now Czech Republic)'] = 'CZ'
+    match['Germany (now France)'] = 'GP'
+    match['USSR (now Russia)'] = 'RU'
+    
+    rows = []
+    
     for laureate in df.iloc[:, 0]:
 
         column_names = {}
@@ -28,14 +43,17 @@ def normalize_df_to_1nf(df):
 
             for affiliation in prize.get("affiliations") or [None]:
                 row = column_names.copy()
+                
                 row.update(prize_column_names)
                 row.update({
                     f"affiliation_{key}": value
                     for key, value in (affiliation or {}).items()
                 })
+                
                 rows.append(row)
-
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    df['affiliation_country_code'] = df['affiliation_country'].map(match)
+    return df
 
 # Header explains to the Nobel API the request being made
 headers = {
@@ -53,6 +71,17 @@ laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 def make_laureate_db(db_name):
     laureate_response = requests.get(laureate_url, headers=headers)
     laureates = json.loads(laureate_response.text)
+
+    # a_countries = set()
+    # for l in laureates.get('laureates'):
+    #     for p in l.get('prizes'):
+    #         for a in p.get('affiliations'):
+    #             try:
+    #                 a_countries.add(a.get('country'))
+    #             except:
+    #                 pass
+
+    # make_affil_match(a_countries)
     
     df_laureates = pd.DataFrame(laureates)
     df_laureates_1nf = normalize_df_to_1nf(df_laureates)

@@ -22,10 +22,7 @@ with sqlite3.connect(db_name) as con:
     cur.execute("""
         create table JoinCountries (
             nobel_country_code TEXT,
-            gdp_country_name TEXT,
-            foreign key (nobel_country_code) references Laureate (born_country_code),
-            foreign key (nobel_country_code) references Laureate (died_country_code),
-            foreign key (gdp_country_name) references GDPFull (country)
+            gdp_country_name TEXT
         )
     """)
 
@@ -43,7 +40,9 @@ with sqlite3.connect(db_name) as con:
             affiliation_id INTEGER PRIMARY KEY,
             affiliation_name TEXT,
             city TEXT,
-            country TEXT
+            country TEXT,
+            affiliation_country_code TEXT,
+            foreign key (affiliation_country_code) references JoinCountries(nobel_country_code)
         )
     """)
 
@@ -55,7 +54,9 @@ with sqlite3.connect(db_name) as con:
             died DATE,
             born_country_code TEXT,
             died_country_code TEXT,
-            gender TEXT
+            gender TEXT,
+            foreign key (born_country_code) references JoinCountries (nobel_country_code),
+            foreign key (died_country_code) references JoinCountries (nobel_country_code)
         )
     """)
 
@@ -97,8 +98,8 @@ with sqlite3.connect(db_name) as con:
         SELECT DISTINCT country, year, gdp FROM gdp
         WHERE gdp IS NOT NULL;
 
-        INSERT INTO Affiliation (affiliation_name, city, country)
-        SELECT DISTINCT affiliation_name, affiliation_city, affiliation_country FROM laureates
+        INSERT INTO Affiliation (affiliation_name, city, country, affiliation_country_code)
+        SELECT DISTINCT affiliation_name, affiliation_city, affiliation_country, affiliation_country_code FROM laureates
         WHERE affiliation_name IS NOT NULL;
 
         INSERT INTO Laureate (laureate_name, born, died, born_country_code, died_country_code, gender)
