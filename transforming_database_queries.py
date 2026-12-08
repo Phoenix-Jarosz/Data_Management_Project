@@ -94,7 +94,8 @@ with sqlite3.connect(db_name) as con:
         SELECT DISTINCT code, country FROM gdp_codes;
 
         INSERT INTO GDPFull (country, year, gdp)
-        SELECT DISTINCT country, year, gdp FROM gdp;
+        SELECT DISTINCT country, year, gdp FROM gdp
+        WHERE gdp IS NOT NULL;
 
         INSERT INTO Affiliation (affiliation_name, city, country)
         SELECT DISTINCT affiliation_name, affiliation_city, affiliation_country FROM laureates
