@@ -14,6 +14,7 @@ Table Affiliation {
   affiliation_name text
   city text
   country text
+  affilitation_country_code text
 }
 
 Table Laureate {
@@ -21,7 +22,7 @@ Table Laureate {
   laureate_name text
   born date
   died date
-  born_country_code text
+  born_country_code text [not null]
   died_country_code text
   gender text
 }
@@ -46,8 +47,9 @@ Table LaureateJoinPrize {
 
 Ref: LaureateJoinAffiliation.affiliation_id > Affiliation.affiliation_id
 Ref: LaureateJoinAffiliation.laureate_id > Laureate.laureate_id
-Ref: JoinCountries.nobel_country_code ?< Laureate.born_country_code
+Ref: JoinCountries.nobel_country_code < Laureate.born_country_code
 Ref: JoinCountries.nobel_country_code ?< Laureate.died_country_code
 Ref: JoinCountries.gdp_country_name < GDPFull.country
 Ref: Laureate.laureate_id < LaureateJoinPrize.laureate_id
 Ref: Prize.prize_id < LaureateJoinPrize.prize_id
+Ref: Affiliation.affilitation_country_code >? JoinCountries.nobel_country_code

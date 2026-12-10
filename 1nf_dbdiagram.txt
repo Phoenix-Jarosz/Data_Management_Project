@@ -1,0 +1,39 @@
+Table gdp {
+  country text [not null]
+  year integer
+  gdp float
+}
+
+Table laureates {
+  index integer
+  firstname text
+  surname text
+  born date
+  died date
+  bornCountry text
+  bornCountryCode text [not null]
+  bornCity text
+  diedCountry text
+  diedCountryCode text
+  gender text
+  diedCity text
+  prize_year integer
+  prize_category text
+  prize_share integer
+  prize_motivation text
+  affiliation_name text
+  affiliation_city text
+  affiliation_country text
+  prize_overall_motivation text
+  affiliation_country_code text
+}
+
+Table nobel_codes {
+  country text
+  code text
+}
+
+Table gdp_codes {
+  country text
+  code text
+}
