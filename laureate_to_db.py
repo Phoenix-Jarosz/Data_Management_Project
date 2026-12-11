@@ -60,10 +60,6 @@ headers = {
     'user-agent': 'Student/ I am studying data science/ WashU in St Louis'
 }
 
-# prizes_url = 'https://api.nobelprize.org/2.1/nobelPrizes'
-# prizes_response = requests.get(prizes_url, headers=headers)
-# prizes = json.loads(prizes_response.text)
-
 laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 
 # This function makes the API request, calls the function outlined above, and puts the newly formed database into the db file
@@ -71,17 +67,6 @@ laureate_url = 'https://api.nobelprize.org/v1/laureate.json'
 def make_laureate_db(db_name):
     laureate_response = requests.get(laureate_url, headers=headers)
     laureates = json.loads(laureate_response.text)
-
-    # a_countries = set()
-    # for l in laureates.get('laureates'):
-    #     for p in l.get('prizes'):
-    #         for a in p.get('affiliations'):
-    #             try:
-    #                 a_countries.add(a.get('country'))
-    #             except:
-    #                 pass
-
-    # make_affil_match(a_countries)
     
     df_laureates = pd.DataFrame(laureates)
     df_laureates_1nf = normalize_df_to_1nf(df_laureates)
